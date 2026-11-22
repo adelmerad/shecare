@@ -21,7 +21,7 @@ Women going through breast cancer treatment have to juggle appointments, symptom
 | 📊 **Dashboard** | Treatment days, wellness score trend, next appointment, treatment cycle progress, recent activity — all computed from your data |
 | 🩺 **Health tracker** | Daily check-in (energy, mood, sleep, water), symptom log with severity, vital signs, full history |
 | 🧘 **Wellness hub** | Guided meditation, breathing and music sessions, private journal with prompts, weekly stats and day streak |
-| 💬 **Community** | Share stories by category, hearts, comments, pagination — with an option to post anonymously |
+| 💬 **Community** | Share stories by category, hearts, comments, pagination — a privacy setting shows you as "Community member" instead of your name |
 | 👩‍⚕️ **Consultations** | Book specialists by video, phone or chat; slots computed from opening hours; double-booking prevented; cancel upcoming appointments |
 | 📚 **Resources** | Searchable library of articles, videos and PDFs, filter by type, article pages |
 | 👤 **Profile** | Personal and medical information, notification and privacy preferences |

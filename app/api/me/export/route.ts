@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/auth"
 import { db } from "@/lib/db"
+import { currentUserId } from "@/lib/session"
 
 // GDPR-style export: everything stored about the signed-in user, as JSON
 export async function GET() {
-  const session = await auth()
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const userId = await currentUserId()
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const user = await db.user.findUnique({
-    where: { id: session.user.id },
+    where: { id: userId },
     include: {
       medical: true,
       preferences: true,
@@ -17,7 +17,11 @@ export async function GET() {
       vitals: { orderBy: { recordedAt: "desc" } },
       journal: { orderBy: { createdAt: "desc" } },
       sessions: { orderBy: { completedAt: "desc" } },
-      posts: { include: { comments: true }, orderBy: { createdAt: "desc" } },
+      // Comments on her posts were written by other people: keep the text, not who wrote it
+      posts: {
+        include: { comments: { select: { content: true, createdAt: true } } },
+        orderBy: { createdAt: "desc" },
+      },
       comments: { orderBy: { createdAt: "desc" } },
       appointments: { include: { specialist: { select: { name: true, specialty: true } } } },
     },
@@ -26,7 +30,7 @@ export async function GET() {
 
   // Never export the password hash
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { passwordHash, ...data } = user
+  const { passwordHash, sessionVersion, ...data } = user
   const filename = `shecare-export-${new Date().toISOString().slice(0, 10)}.json`
   return new NextResponse(JSON.stringify({ exportedAt: new Date().toISOString(), user: data }, null, 2), {
     headers: {

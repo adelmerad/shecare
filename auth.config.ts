@@ -25,11 +25,17 @@ export const authConfig = {
       return true
     },
     jwt({ token, user }) {
-      if (user?.id) token.id = user.id
+      if (user?.id) {
+        token.id = user.id
+        token.sessionVersion = user.sessionVersion ?? 0
+      }
       return token
     },
     session({ session, token }) {
-      if (token.id && session.user) session.user.id = token.id as string
+      if (token.id && session.user) {
+        session.user.id = token.id as string
+        session.user.sessionVersion = (token.sessionVersion as number | undefined) ?? 0
+      }
       return session
     },
   },

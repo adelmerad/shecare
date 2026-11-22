@@ -27,6 +27,8 @@ model User {
   role         Role      @default(PATIENT)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  // Bumped when the password changes: tokens issued for an older version are refused
+  sessionVersion Int     @default(0)
 
   medical      MedicalProfile?
   preferences  Preferences?

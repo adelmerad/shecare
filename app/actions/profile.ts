@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs"
 import { revalidatePath } from "next/cache"
-import { signOut } from "@/auth"
+import { signIn, signOut } from "@/auth"
 import { db } from "@/lib/db"
 import { requireUserId } from "@/lib/session"
 import { parseForm, type ActionState } from "@/lib/action-state"
@@ -57,12 +57,18 @@ export async function changePassword(_prev: ActionState, formData: FormData): Pr
   const parsed = parseForm(changePasswordSchema, formData)
   if (!parsed.success) return parsed.state
 
-  const user = await db.user.findUniqueOrThrow({ where: { id }, select: { passwordHash: true } })
+  const user = await db.user.findUniqueOrThrow({ where: { id }, select: { email: true, passwordHash: true } })
   const valid = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash)
   if (!valid) return { ok: false, errors: { currentPassword: "Current password is incorrect" } }
 
-  await db.user.update({ where: { id }, data: { passwordHash: await bcrypt.hash(parsed.data.newPassword, 12) } })
-  return { ok: true, message: "Password changed." }
+  // A new sessionVersion signs out every other device...
+  await db.user.update({
+    where: { id },
+    data: { passwordHash: await bcrypt.hash(parsed.data.newPassword, 12), sessionVersion: { increment: 1 } },
+  })
+  // ...and this device gets a fresh token for the new version
+  await signIn("credentials", { email: user.email, password: parsed.data.newPassword, redirect: false })
+  return { ok: true, message: "Password changed. Other devices have been signed out." }
 }
 
 export async function deleteAccount(_prev: ActionState, formData: FormData): Promise<ActionState> {
