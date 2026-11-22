@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { checkSlot, combineDateTime, dailySlots, overlaps } from "@/lib/booking"
+import { blockedStarts, checkSlot, combineDateTime, dailySlots, overlaps } from "@/lib/booking"
 
 describe("dailySlots", () => {
   it("lists 30-minute slots that end before closing", () => {
@@ -51,5 +51,25 @@ describe("checkSlot", () => {
 
   it("rejects bookings too far ahead", () => {
     expect(checkSlot(combineDateTime("2027-03-01", "10:00"), 30, now).ok).toBe(false)
+  })
+})
+
+describe("blockedStarts", () => {
+  const date = "2026-03-01"
+
+  it("blocks every start time that overlaps a longer appointment, not only its start", () => {
+    // a 60-minute appointment at 10:00 also blocks a 30-minute booking at 10:30
+    const busy = [{ startsAt: combineDateTime(date, "10:00"), durationMin: 60 }]
+    expect(blockedStarts(date, 30, busy)).toEqual(["10:00", "10:30"])
+  })
+
+  it("blocks earlier start times whose consultation would run into the appointment", () => {
+    // a 45-minute booking at 09:30 would end at 10:15, after a 10:00 appointment starts
+    const busy = [{ startsAt: combineDateTime(date, "10:00"), durationMin: 30 }]
+    expect(blockedStarts(date, 45, busy)).toEqual(["09:30", "10:00"])
+  })
+
+  it("leaves the day free when nothing is booked", () => {
+    expect(blockedStarts(date, 30, [])).toEqual([])
   })
 })

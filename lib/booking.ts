@@ -48,3 +48,19 @@ export function checkSlot(startsAt: Date, durationMin: number, now: Date = new D
 
   return { ok: true }
 }
+
+/**
+ * Start times ("HH:mm") on `date` that cannot be booked for a consultation of
+ * `durationMin`, because they would overlap one of the `busy` appointments
+ * (not only the ones that start at exactly the same time).
+ */
+export function blockedStarts(
+  date: string,
+  durationMin: number,
+  busy: { startsAt: Date; durationMin: number }[],
+): string[] {
+  return dailySlots(durationMin).filter((time) => {
+    const start = combineDateTime(date, time)
+    return busy.some((b) => overlaps(b.startsAt, b.durationMin, start, durationMin))
+  })
+}

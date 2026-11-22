@@ -6,7 +6,7 @@ import { db } from "@/lib/db"
 import { requireUserId } from "@/lib/session"
 import { parseForm, type ActionState } from "@/lib/action-state"
 import { bookingSchema } from "@/lib/validation"
-import { checkSlot, combineDateTime, overlaps } from "@/lib/booking"
+import { blockedStarts, checkSlot, combineDateTime, overlaps } from "@/lib/booking"
 
 class BookingConflict extends Error {}
 
@@ -75,20 +75,33 @@ export async function cancelAppointment(id: string) {
   revalidatePath("/dashboard")
 }
 
-/** Start times already taken for a specialist on a given day (used by the booking form). */
+/**
+ * Start times the booking form must grey out for a specialist on a given day:
+ * every time that would overlap one of the specialist's appointments or one of
+ * the user's own appointments (the same rules bookAppointment checks).
+ */
 export async function takenSlots(specialistId: string, date: string): Promise<string[]> {
-  await requireUserId()
+  const userId = await requireUserId()
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return []
+
+  const specialist = await db.specialist.findUnique({ where: { id: specialistId }, select: { durationMin: true } })
+  if (!specialist) return []
 
   const dayStart = combineDateTime(date, "00:00")
   const dayEnd = new Date(dayStart)
   dayEnd.setDate(dayEnd.getDate() + 1)
 
   const appointments = await db.appointment.findMany({
-    where: { specialistId, status: "SCHEDULED", startsAt: { gte: dayStart, lt: dayEnd } },
-    select: { startsAt: true },
+    where: {
+      status: "SCHEDULED",
+      startsAt: { gte: dayStart, lt: dayEnd },
+      OR: [{ specialistId }, { userId }],
+    },
+    select: { startsAt: true, specialist: { select: { durationMin: true } } },
   })
-  return appointments.map(
-    (a) => `${String(a.startsAt.getHours()).padStart(2, "0")}:${String(a.startsAt.getMinutes()).padStart(2, "0")}`,
+  return blockedStarts(
+    date,
+    specialist.durationMin,
+    appointments.map((a) => ({ startsAt: a.startsAt, durationMin: a.specialist.durationMin })),
   )
 }
