@@ -1,5 +1,5 @@
-import { Heart, Facebook, Twitter, Instagram, Linkedin } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { Heart } from "lucide-react"
 
 export function Footer() {
   return (
@@ -15,49 +15,35 @@ export function Footer() {
               Empowering women through their breast cancer journey with comprehensive, accessible, and personalized care
               that addresses both physical and emotional needs.
             </p>
-            <div className="flex gap-4">
-              <Button variant="ghost" size="sm">
-                <Facebook className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="sm">
-                <Twitter className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="sm">
-                <Instagram className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="sm">
-                <Linkedin className="h-4 w-4" />
-              </Button>
-            </div>
           </div>
 
           <div>
             <h3 className="font-semibold mb-4">Platform</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/#features" className="text-muted-foreground hover:text-foreground transition-colors">
                   Features
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/consultations" className="text-muted-foreground hover:text-foreground transition-colors">
                   Teleconsultation
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/health-tracker" className="text-muted-foreground hover:text-foreground transition-colors">
                   Health Tracking
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/community" className="text-muted-foreground hover:text-foreground transition-colors">
                   Community
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/wellness" className="text-muted-foreground hover:text-foreground transition-colors">
                   Mental Wellness
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -66,29 +52,14 @@ export function Footer() {
             <h3 className="font-semibold mb-4">Support</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Help Center
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/#contact" className="text-muted-foreground hover:text-foreground transition-colors">
                   Contact Us
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Privacy Policy
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Terms of Service
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Accessibility
-                </a>
+                <Link href="/resources" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Resources
+                </Link>
               </li>
             </ul>
           </div>
